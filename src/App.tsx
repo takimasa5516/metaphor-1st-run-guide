@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
-import { CalendarDays, ClipboardList, Crown, Users } from 'lucide-react';
+import { BookOpenCheck, CalendarDays, ClipboardList, Crown, Users } from 'lucide-react';
 import { useProgress } from './hooks/useProgress';
 import { HeaderProgress } from './components/HeaderProgress';
 import { MonthlyFlowView } from './components/MonthlyFlowView';
+import { VirtueFlowView } from './components/VirtueFlowView';
 import { FollowersView } from './components/FollowersView';
 import { QuestsView } from './components/QuestsView';
 import { PrinciplesView } from './components/PrinciplesView';
 
-type ActiveTab = 'flow' | 'followers' | 'quests' | 'principles';
+type ActiveTab = 'flow' | 'virtue' | 'followers' | 'quests' | 'principles';
 
 export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<ActiveTab>('flow');
@@ -15,6 +16,7 @@ export const App: React.FC = () => {
     progress,
     toggleStep,
     toggleQuest,
+    toggleVirtueItem,
     setFollowerRank,
     setVirtueLevel,
     unlockMonth,
@@ -32,6 +34,12 @@ export const App: React.FC = () => {
       icon: <CalendarDays className="h-5 w-5" />,
     },
     {
+      id: 'virtue',
+      label: '王の資質・選択肢',
+      shortLabel: '資質最短',
+      icon: <Crown className="h-5 w-5" />,
+    },
+    {
       id: 'followers',
       label: '支援者 (全14名)',
       shortLabel: '支援者(14)',
@@ -45,9 +53,9 @@ export const App: React.FC = () => {
     },
     {
       id: 'principles',
-      label: '資質記録・7大鉄則',
-      shortLabel: '資質・鉄則',
-      icon: <Crown className="h-5 w-5" />,
+      label: '7大鉄則・保存',
+      shortLabel: '鉄則・保存',
+      icon: <BookOpenCheck className="h-5 w-5" />,
     },
   ];
 
@@ -66,7 +74,7 @@ export const App: React.FC = () => {
         aria-label="メインメニュー"
         className="mx-auto hidden max-w-4xl px-4 pt-4 sm:block sm:px-6"
       >
-        <div className="grid grid-cols-4 gap-2 rounded-2xl border border-metaphor-border bg-metaphor-panel p-1.5">
+        <div className="grid grid-cols-5 gap-1.5 rounded-2xl border border-metaphor-border bg-metaphor-panel p-1.5">
           {navItems.map((item) => {
             const active = activeTab === item.id;
             return (
@@ -74,14 +82,14 @@ export const App: React.FC = () => {
                 key={item.id}
                 type="button"
                 onClick={() => handleSwitchTab(item.id)}
-                className={`flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-sm font-bold transition ${
+                className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 px-2 text-xs lg:text-sm font-bold transition ${
                   active
                     ? 'bg-amber-500 text-slate-950 shadow'
                     : 'text-slate-300 hover:bg-slate-800 hover:text-white'
                 }`}
               >
                 {item.icon}
-                <span>{item.label}</span>
+                <span className="truncate">{item.label}</span>
               </button>
             );
           })}
@@ -96,6 +104,14 @@ export const App: React.FC = () => {
             onToggleStep={toggleStep}
             onUnlockMonth={unlockMonth}
             onLockMonth={lockMonth}
+          />
+        )}
+
+        {activeTab === 'virtue' && (
+          <VirtueFlowView
+            progress={progress}
+            onSetVirtue={setVirtueLevel}
+            onToggleVirtueItem={toggleVirtueItem}
           />
         )}
 
@@ -122,12 +138,12 @@ export const App: React.FC = () => {
         )}
       </main>
 
-      {/* スマートフォン向け下部固定ボトムナビゲーション */}
+      {/* スマートフォン向け下部固定ボトムナビゲーション（5分割） */}
       <nav
         aria-label="モバイルメニュー"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-metaphor-border bg-slate-950/95 px-2 py-1.5 backdrop-blur sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-metaphor-border bg-slate-950/95 px-1.5 py-1.5 backdrop-blur sm:hidden"
       >
-        <div className="grid grid-cols-4 gap-1">
+        <div className="grid grid-cols-5 gap-0.5">
           {navItems.map((item) => {
             const active = activeTab === item.id;
             return (
@@ -135,14 +151,14 @@ export const App: React.FC = () => {
                 key={item.id}
                 type="button"
                 onClick={() => handleSwitchTab(item.id)}
-                className={`flex flex-col items-center justify-center rounded-xl py-1.5 text-[11px] font-medium transition ${
+                className={`flex flex-col items-center justify-center rounded-xl py-1.5 px-0.5 text-[10px] font-medium transition ${
                   active
                     ? 'bg-amber-500/15 text-amber-400 font-bold'
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
                 {item.icon}
-                <span className="mt-0.5 truncate">{item.shortLabel}</span>
+                <span className="mt-0.5 max-w-full truncate">{item.shortLabel}</span>
               </button>
             );
           })}

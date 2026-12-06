@@ -14,6 +14,7 @@ function createInitialState(): UserProgressState {
   return {
     checkedStepIds: [],
     checkedQuestIds: [],
+    checkedVirtueItemIds: [],
     followerRanks: initialRanks,
     virtueLevels: {
       勇気: 1,
@@ -39,6 +40,9 @@ export function useProgress() {
       return {
         checkedStepIds: Array.isArray(parsed.checkedStepIds) ? parsed.checkedStepIds : base.checkedStepIds,
         checkedQuestIds: Array.isArray(parsed.checkedQuestIds) ? parsed.checkedQuestIds : base.checkedQuestIds,
+        checkedVirtueItemIds: Array.isArray(parsed.checkedVirtueItemIds)
+          ? parsed.checkedVirtueItemIds
+          : base.checkedVirtueItemIds,
         followerRanks: { ...base.followerRanks, ...(parsed.followerRanks ?? {}) },
         virtueLevels: { ...base.virtueLevels, ...(parsed.virtueLevels ?? {}) },
         unlockedMonths: Array.isArray(parsed.unlockedMonths) && parsed.unlockedMonths.length > 0
@@ -80,6 +84,19 @@ export function useProgress() {
         checkedQuestIds: exists
           ? prev.checkedQuestIds.filter((id) => id !== questId)
           : [...prev.checkedQuestIds, questId],
+      };
+    });
+  }, []);
+
+  // 資質ガイド項目（読書・討論・マイルストーン）のチェック切り替え
+  const toggleVirtueItem = useCallback((itemId: string) => {
+    setProgress((prev) => {
+      const exists = prev.checkedVirtueItemIds.includes(itemId);
+      return {
+        ...prev,
+        checkedVirtueItemIds: exists
+          ? prev.checkedVirtueItemIds.filter((id) => id !== itemId)
+          : [...prev.checkedVirtueItemIds, itemId],
       };
     });
   }, []);
@@ -142,6 +159,9 @@ export function useProgress() {
       setProgress({
         checkedStepIds: Array.isArray(parsed.checkedStepIds) ? parsed.checkedStepIds : base.checkedStepIds,
         checkedQuestIds: Array.isArray(parsed.checkedQuestIds) ? parsed.checkedQuestIds : base.checkedQuestIds,
+        checkedVirtueItemIds: Array.isArray(parsed.checkedVirtueItemIds)
+          ? parsed.checkedVirtueItemIds
+          : base.checkedVirtueItemIds,
         followerRanks: { ...base.followerRanks, ...(parsed.followerRanks ?? {}) },
         virtueLevels: { ...base.virtueLevels, ...(parsed.virtueLevels ?? {}) },
         unlockedMonths: Array.isArray(parsed.unlockedMonths) && parsed.unlockedMonths.length > 0
@@ -163,6 +183,7 @@ export function useProgress() {
     progress,
     toggleStep,
     toggleQuest,
+    toggleVirtueItem,
     setFollowerRank,
     setVirtueLevel,
     unlockMonth,

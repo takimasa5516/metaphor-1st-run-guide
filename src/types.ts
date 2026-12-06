@@ -10,7 +10,7 @@ export type StepCategory =
   | 'main'        // メインダンジョン・進行
   | 'expedition'  // サブダンジョンまとめ遠征
   | 'follower'    // 支援者ランク上げ・解禁
-  | 'virtue'      // 王の資質稼ぎ・街行動
+  | 'virtue'      // 王の資質上げ・街行動
   | 'quest'       // 時限依頼・重要サブクエ
   | 'caution';    // セーブ推奨・分岐注意
 
@@ -81,10 +81,66 @@ export interface QuestGuide {
   note: string;
 }
 
+// 王の資質：時系列最短ロック解除マイルストーン
+export interface VirtueMilestone {
+  id: string;
+  stageLabel: string;
+  earliestDate: string;
+  targetGoals: { virtue: VirtueKey; level: number; unlockFor: string }[];
+  fastestSteps: {
+    action: string;
+    timing: string;
+    virtue: VirtueKey;
+    gainNote: string;
+    bestChoice?: string;
+  }[];
+}
+
+// 鎧戦車の読書（全7冊）データ
+export interface BookGuide {
+  id: string;
+  title: string;
+  availableFrom: string;
+  howToGet: string;
+  isMissable: boolean;
+  virtue: VirtueKey;
+  totalGainNote: string;
+  choices: {
+    session: string;
+    bestAnswer: string;
+  }[];
+}
+
+// 演説台の討論（全8戦）データ
+export interface DebateGuide {
+  id: string;
+  regionLabel: string;
+  opponentHint: string;
+  availableDates: string;
+  timeSlot: string;
+  bestChoice: string;
+  virtueGains: VirtueKey[];
+  rewardNote: string;
+}
+
+// 街・鎧戦車での継続資質スポット＆仲間交流データ
+export interface VirtueSpotGuide {
+  id: string;
+  category: '街の手伝い・住民' | '鎧戦車・仲間交流';
+  title: string;
+  availableFrom: string;
+  timeSlot: string;
+  virtue: VirtueKey;
+  gainNote: string;
+  bestChoices?: string[];
+  note: string;
+}
+
 // ローカルストレージ保存用のユーザー進行状態
 export interface UserProgressState {
   checkedStepIds: string[];
   checkedQuestIds: string[];
+  checkedVirtueItemIds: string[]; // 読書・討論・資質マイルストーン完了チェック用
   followerRanks: Record<string, number>; // 0〜8
   virtueLevels: Record<VirtueKey, number>; // 1〜5
   unlockedMonths: MonthKey[]; // ネタバレ防止ロック解除済みの月
