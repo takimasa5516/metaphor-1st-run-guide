@@ -1,0 +1,91 @@
+// 月タブの識別子
+export type MonthKey = '6月' | '7月' | '8月' | '9月' | '10月';
+
+// 王の資質（5種）
+export type VirtueKey = '勇気' | '見識' | '包容力' | '説得力' | '想像力';
+
+// 行動ステップのカテゴリ
+export type StepCategory =
+  | 'deadline'    // 作戦期限・重要節目
+  | 'main'        // メインダンジョン・進行
+  | 'expedition'  // サブダンジョンまとめ遠征
+  | 'follower'    // 支援者ランク上げ・解禁
+  | 'virtue'      // 王の資質稼ぎ・街行動
+  | 'quest'       // 時限依頼・重要サブクエ
+  | 'caution';    // セーブ推奨・分岐注意
+
+// 時間帯区分
+export type TimeSlot =
+  | '自動/終日'
+  | '昼'
+  | '夜'
+  | '鎧戦車(昼)'
+  | '鎧戦車(夜)'
+  | '時間経過なし';
+
+// 月別フロー内の個別チェック項目
+export interface FlowStep {
+  id: string;
+  dateRange: string;
+  timeSlot: TimeSlot;
+  category: StepCategory;
+  title: string;
+  description: string;
+  tips?: string;
+  virtueGain?: VirtueKey[];
+  isMissable?: boolean; // 時限・取り逃し厳禁フラグ
+}
+
+// 月内のフェーズ区分（先読みネタバレ防止の段階展開に対応）
+export interface MonthPhase {
+  id: string;
+  period: string;
+  phaseTitle: string;
+  summary: string;
+  steps: FlowStep[];
+}
+
+// 月全体のガイドデータ
+export interface MonthGuide {
+  month: MonthKey;
+  subtitle: string;
+  deadlineNote: string;
+  virtueTargets: Partial<Record<VirtueKey, number>>;
+  priorityRules: string[];
+  phases: MonthPhase[];
+}
+
+// 支援者（全14名）の秘匿ガイドデータ
+export interface FollowerGuide {
+  id: string;
+  codeName: string;          // ネタバレなし呼称
+  lineage: string;           // アーキタイプ系統名（役割表記）
+  unlockTiming: string;      // 解禁時期・条件
+  timeAndPlace: string;      // 主な発生時間帯・居場所の目安
+  runnerOnlyRanks: string;   // 鎧戦車（移動中）限定ランク
+  virtueLocks: string[];     // 必要な王の資質ロック
+  priorityStar: 1 | 2 | 3;   // 優先度（3が最優先）
+  keyBenefit: string;        // 1周目攻略で重要な恩恵
+}
+
+// 依頼・賞金首・探求課題データ
+export interface QuestGuide {
+  id: string;
+  month: MonthKey;
+  type: '通常依頼' | '賞金首' | '探求課題';
+  title: string;             // ネタバレ配慮した依頼概要
+  locationHint: string;      // 受注場所ヒント
+  deadline: string;          // 期限（時限の場合は強調）
+  isTimeLimited: boolean;
+  rewardVirtue?: VirtueKey;
+  note: string;
+}
+
+// ローカルストレージ保存用のユーザー進行状態
+export interface UserProgressState {
+  checkedStepIds: string[];
+  checkedQuestIds: string[];
+  followerRanks: Record<string, number>; // 0〜8
+  virtueLevels: Record<VirtueKey, number>; // 1〜5
+  unlockedMonths: MonthKey[]; // ネタバレ防止ロック解除済みの月
+}

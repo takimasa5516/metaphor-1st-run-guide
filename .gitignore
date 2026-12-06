@@ -1,0 +1,35 @@
+# 依存関係パッケージ
+node_modules/
+.pnp
+.pnp.js
+
+# ビルド成果物
+dist/
+dist-ssr/
+*.local
+
+# ログ・一時ファイル
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# エディタ・OS固有ファイル
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# 環境変数・キャッシュ
+.env
+.env.*
+!.env.example
+.cache/
+__pycache__/

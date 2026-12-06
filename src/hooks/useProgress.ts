@@ -1,0 +1,174 @@
+import { useState, useEffect, useCallback } from 'react';
+import { MonthKey, UserProgressState, VirtueKey } from '../types';
+import { FOLLOWERS_DATA } from '../data/followersData';
+
+const STORAGE_KEY = 'metaphor_1st_run_guide_v1';
+
+// 初期状態の生成関数
+function createInitialState(): UserProgressState {
+  const initialRanks: Record<string, number> = {};
+  for (const f of FOLLOWERS_DATA) {
+    initialRanks[f.id] = 0;
+  }
+
+  return {
+    checkedStepIds: [],
+    checkedQuestIds: [],
+    followerRanks: initialRanks,
+    virtueLevels: {
+      勇気: 1,
+      見識: 1,
+      包容力: 1,
+      説得力: 1,
+      想像力: 1,
+    },
+    unlockedMonths: ['6月'],
+  };
+}
+
+/**
+ * ユーザーの攻略進捗を localStorage に自動保存・復元するカスタムフック
+ */
+export function useProgress() {
+  const [progress, setProgress] = useState<UserProgressState>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return createInitialState();
+      const parsed = JSON.parse(saved) as Partial<UserProgressState>;
+      const base = createInitialState();
+      return {
+        checkedStepIds: Array.isArray(parsed.checkedStepIds) ? parsed.checkedStepIds : base.checkedStepIds,
+        checkedQuestIds: Array.isArray(parsed.checkedQuestIds) ? parsed.checkedQuestIds : base.checkedQuestIds,
+        followerRanks: { ...base.followerRanks, ...(parsed.followerRanks ?? {}) },
+        virtueLevels: { ...base.virtueLevels, ...(parsed.virtueLevels ?? {}) },
+        unlockedMonths: Array.isArray(parsed.unlockedMonths) && parsed.unlockedMonths.length > 0
+          ? parsed.unlockedMonths
+          : base.unlockedMonths,
+      };
+    } catch {
+      return createInitialState();
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    } catch {
+      // プライベートブラウズ等でストレージ書き込み不可の場合もエラー停止させない
+    }
+  }, [progress]);
+
+  // フロー項目のチェック切り替え
+  const toggleStep = useCallback((stepId: string) => {
+    setProgress((prev) => {
+      const exists = prev.checkedStepIds.includes(stepId);
+      return {
+        ...prev,
+        checkedStepIds: exists
+          ? prev.checkedStepIds.filter((id) => id !== stepId)
+          : [...prev.checkedStepIds, stepId],
+      };
+    });
+  }, []);
+
+  // 依頼項目のチェック切り替え
+  const toggleQuest = useCallback((questId: string) => {
+    setProgress((prev) => {
+      const exists = prev.checkedQuestIds.includes(questId);
+      return {
+        ...prev,
+        checkedQuestIds: exists
+          ? prev.checkedQuestIds.filter((id) => id !== questId)
+          : [...prev.checkedQuestIds, questId],
+      };
+    });
+  }, []);
+
+  // 支援者ランクの更新（0〜8）
+  const setFollowerRank = useCallback((followerId: string, rank: number) => {
+    const clamped = Math.max(0, Math.min(8, rank));
+    setProgress((prev) => ({
+      ...prev,
+      followerRanks: {
+        ...prev.followerRanks,
+        [followerId]: clamped,
+      },
+    }));
+  }, []);
+
+  // 王の資質レベルの更新（1〜5）
+  const setVirtueLevel = useCallback((virtue: VirtueKey, level: number) => {
+    const clamped = Math.max(1, Math.min(5, level));
+    setProgress((prev) => ({
+      ...prev,
+      virtueLevels: {
+        ...prev.virtueLevels,
+        [virtue]: clamped,
+      },
+    }));
+  }, []);
+
+  // 未到達月のネタバレ防止ロック解除
+  const unlockMonth = useCallback((month: MonthKey) => {
+    setProgress((prev) => {
+      if (prev.unlockedMonths.includes(month)) return prev;
+      return {
+        ...prev,
+        unlockedMonths: [...prev.unlockedMonths, month],
+      };
+    });
+  }, []);
+
+  // 未到達月を再度ロックする
+  const lockMonth = useCallback((month: MonthKey) => {
+    if (month === '6月') return;
+    setProgress((prev) => ({
+      ...prev,
+      unlockedMonths: prev.unlockedMonths.filter((m) => m !== month),
+    }));
+  }, []);
+
+  // バックアップJSON文字列の書き出し
+  const exportJson = useCallback(() => {
+    return JSON.stringify(progress, null, 2);
+  }, [progress]);
+
+  // バックアップJSON文字列からの復元
+  const importJson = useCallback((raw: string): boolean => {
+    try {
+      const parsed = JSON.parse(raw) as Partial<UserProgressState>;
+      if (!parsed || typeof parsed !== 'object') return false;
+      const base = createInitialState();
+      setProgress({
+        checkedStepIds: Array.isArray(parsed.checkedStepIds) ? parsed.checkedStepIds : base.checkedStepIds,
+        checkedQuestIds: Array.isArray(parsed.checkedQuestIds) ? parsed.checkedQuestIds : base.checkedQuestIds,
+        followerRanks: { ...base.followerRanks, ...(parsed.followerRanks ?? {}) },
+        virtueLevels: { ...base.virtueLevels, ...(parsed.virtueLevels ?? {}) },
+        unlockedMonths: Array.isArray(parsed.unlockedMonths) && parsed.unlockedMonths.length > 0
+          ? parsed.unlockedMonths
+          : base.unlockedMonths,
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  }, []);
+
+  // 全進捗の初期化
+  const resetAll = useCallback(() => {
+    setProgress(createInitialState());
+  }, []);
+
+  return {
+    progress,
+    toggleStep,
+    toggleQuest,
+    setFollowerRank,
+    setVirtueLevel,
+    unlockMonth,
+    lockMonth,
+    exportJson,
+    importJson,
+    resetAll,
+  };
+}
