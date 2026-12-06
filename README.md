@@ -32,11 +32,11 @@ GitHub Pages でそのままオンライン公開・スマホ閲覧できるよ�
    git add .
    git commit -m "feat: メタファー1周目ネタバレなし最適攻略フロー初版構築"
    git branch -M main
-   git remote add origin https://github.com/<あなたのGitHubユーザー名>/<リポジトリ名>.git
+   git remote add origin https://github.com/takimasa5516/metaphor-1st-run-guide.git
    git push -u origin main
    ```
 3. GitHub リポジトリの **Settings** → **Pages** を開き、**Build and deployment > Source** を **`GitHub Actions`** に変更します。
-4. Actions タブでワークフローが完了すると、`https://<あなたのGitHubユーザー名>.github.io/<リポジトリ名>/` で公開され、スマートフォンのブラウザ（ホーム画面に追加も推奨）からいつでも快適に閲覧できます。
+4. Actions タブでワークフローが完了すると、`https://takimasa5516.github.io/metaphor-1st-run-guide/` で公開され、スマートフォンのブラウザ（ホーム画面に追加も推奨）からいつでも快適に閲覧できます。
 
 ---
 
