@@ -1,22 +1,37 @@
 import React, { useState } from 'react';
-import { BookOpenCheck, CalendarDays, ClipboardList, Crown, Users } from 'lucide-react';
+import {
+  BookOpenCheck,
+  CalendarClock,
+  CalendarDays,
+  ClipboardList,
+  Crown,
+  Users,
+} from 'lucide-react';
 import { useProgress } from './hooks/useProgress';
 import { HeaderProgress } from './components/HeaderProgress';
+import { DailyLookupView } from './components/DailyLookupView';
 import { MonthlyFlowView } from './components/MonthlyFlowView';
 import { VirtueFlowView } from './components/VirtueFlowView';
 import { FollowersView } from './components/FollowersView';
 import { QuestsView } from './components/QuestsView';
 import { PrinciplesView } from './components/PrinciplesView';
 
-type ActiveTab = 'flow' | 'virtue' | 'followers' | 'quests' | 'principles';
+type ActiveTab = 'daily' | 'flow' | 'virtue' | 'followers' | 'extras';
+type ExtrasSubTab = 'quests' | 'principles';
 
 export const App: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<ActiveTab>('flow');
+  // デフォルト初期表示をネタバレ防止の「日別ナビ（1日単独表示）」に設定
+  const [activeTab, setActiveTab] = useState<ActiveTab>('daily');
+  const [extrasSubTab, setExtrasSubTab] = useState<ExtrasSubTab>('quests');
+
   const {
     progress,
     toggleStep,
     toggleQuest,
     toggleVirtueItem,
+    setCurrentDateKey,
+    toggleDailyTask,
+    completeDayAndAdvance,
     setFollowerRank,
     setVirtueLevel,
     unlockMonth,
@@ -28,9 +43,15 @@ export const App: React.FC = () => {
 
   const navItems: { id: ActiveTab; label: string; shortLabel: string; icon: React.ReactNode }[] = [
     {
+      id: 'daily',
+      label: '日別ピンポイント',
+      shortLabel: '日別ナビ',
+      icon: <CalendarClock className="h-5 w-5" />,
+    },
+    {
       id: 'flow',
-      label: '月別最適フロー',
-      shortLabel: '月別フロー',
+      label: '月別全体フロー',
+      shortLabel: '月別全体',
       icon: <CalendarDays className="h-5 w-5" />,
     },
     {
@@ -46,16 +67,10 @@ export const App: React.FC = () => {
       icon: <Users className="h-5 w-5" />,
     },
     {
-      id: 'quests',
-      label: '依頼・課題リスト',
-      shortLabel: '依頼・課題',
+      id: 'extras',
+      label: '依頼・7大鉄則',
+      shortLabel: '依頼・鉄則',
       icon: <ClipboardList className="h-5 w-5" />,
-    },
-    {
-      id: 'principles',
-      label: '7大鉄則・保存',
-      shortLabel: '鉄則・保存',
-      icon: <BookOpenCheck className="h-5 w-5" />,
     },
   ];
 
@@ -98,6 +113,15 @@ export const App: React.FC = () => {
 
       {/* メインコンテンツ領域 */}
       <main className="mx-auto max-w-4xl px-4 pt-4 sm:px-6">
+        {activeTab === 'daily' && (
+          <DailyLookupView
+            progress={progress}
+            onSelectDate={setCurrentDateKey}
+            onToggleTask={toggleDailyTask}
+            onCompleteDayAndAdvance={completeDayAndAdvance}
+          />
+        )}
+
         {activeTab === 'flow' && (
           <MonthlyFlowView
             progress={progress}
@@ -119,22 +143,52 @@ export const App: React.FC = () => {
           <FollowersView progress={progress} onSetRank={setFollowerRank} />
         )}
 
-        {activeTab === 'quests' && (
-          <QuestsView
-            progress={progress}
-            onToggleQuest={toggleQuest}
-            onUnlockMonth={unlockMonth}
-          />
-        )}
+        {activeTab === 'extras' && (
+          <div className="space-y-4">
+            {/* 依頼リスト / 7大鉄則＆バックアップ サブ切り替えバー */}
+            <div className="grid grid-cols-2 gap-2 rounded-2xl border border-metaphor-border bg-metaphor-panel p-1.5">
+              <button
+                type="button"
+                onClick={() => setExtrasSubTab('quests')}
+                className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 px-3 text-xs font-bold transition sm:text-sm ${
+                  extrasSubTab === 'quests'
+                    ? 'bg-amber-500 text-slate-950 shadow'
+                    : 'text-slate-300 hover:bg-slate-800'
+                }`}
+              >
+                <ClipboardList className="h-4 w-4 shrink-0" />
+                <span>依頼・課題リスト</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setExtrasSubTab('principles')}
+                className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 px-3 text-xs font-bold transition sm:text-sm ${
+                  extrasSubTab === 'principles'
+                    ? 'bg-amber-500 text-slate-950 shadow'
+                    : 'text-slate-300 hover:bg-slate-800'
+                }`}
+              >
+                <BookOpenCheck className="h-4 w-4 shrink-0" />
+                <span>7大鉄則・バックアップ</span>
+              </button>
+            </div>
 
-        {activeTab === 'principles' && (
-          <PrinciplesView
-            progress={progress}
-            onSetVirtue={setVirtueLevel}
-            onExportJson={exportJson}
-            onImportJson={importJson}
-            onResetAll={resetAll}
-          />
+            {extrasSubTab === 'quests' ? (
+              <QuestsView
+                progress={progress}
+                onToggleQuest={toggleQuest}
+                onUnlockMonth={unlockMonth}
+              />
+            ) : (
+              <PrinciplesView
+                progress={progress}
+                onSetVirtue={setVirtueLevel}
+                onExportJson={exportJson}
+                onImportJson={importJson}
+                onResetAll={resetAll}
+              />
+            )}
+          </div>
         )}
       </main>
 

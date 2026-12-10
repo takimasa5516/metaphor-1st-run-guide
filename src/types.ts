@@ -136,11 +136,36 @@ export interface VirtueSpotGuide {
   note: string;
 }
 
+// 日別ナビ（1日単位表示）の個別アクション項目
+export interface DailyTaskItem {
+  id: string;
+  slot: '自動/物語' | '日課・準備(消費なし)' | '昼' | '夜';
+  text: string;
+  choiceNote?: string;   // 選択肢がある場合の最適解
+  subNotes?: string[];   // 買い物リスト・黄金蟲の場所・ボス弱点ヒントなど
+  isImportant?: boolean; // 時限・バッドエンド分岐・ランク解放などの重要強調
+}
+
+// 1日分のスケジュールデータ（GameWithチャート準拠・ネタバレ秘匿版）
+export interface DailyScheduleEntry {
+  dateKey: string;       // 例: "6-13"
+  month: MonthKey;
+  day: number;
+  dayType: '自由行動' | 'ストーリー進行' | 'ダンジョン攻略' | '作戦決行・重要日';
+  isWaterDay?: boolean;  // 5の倍数の日（お手洗いで運+1）
+  isSaleDay?: boolean;   // 特売日メモ
+  summaryBadge: string;  // 日付選択後にのみ見えるその日の概要ラベル
+  tasks: DailyTaskItem[];
+}
+
 // ローカルストレージ保存用のユーザー進行状態
 export interface UserProgressState {
   checkedStepIds: string[];
   checkedQuestIds: string[];
   checkedVirtueItemIds: string[]; // 読書・討論・資質マイルストーン完了チェック用
+  checkedDailyTaskIds: string[];  // 日別ナビの各タスク完了チェック用
+  completedDateKeys: string[];    // 日別ナビで「その日完了」にした日付キー
+  currentDateKey: string;         // 日別ナビで現在セット中の日付（例: "6-2"）
   followerRanks: Record<string, number>; // 0〜8
   virtueLevels: Record<VirtueKey, number>; // 1〜5
   unlockedMonths: MonthKey[]; // ネタバレ防止ロック解除済みの月

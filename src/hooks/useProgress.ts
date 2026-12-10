@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { MonthKey, UserProgressState, VirtueKey } from '../types';
 import { FOLLOWERS_DATA } from '../data/followersData';
+import { DAILY_SCHEDULE_MAP } from '../data/daily';
 
 const STORAGE_KEY = 'metaphor_1st_run_guide_v1';
 
@@ -15,6 +16,9 @@ function createInitialState(): UserProgressState {
     checkedStepIds: [],
     checkedQuestIds: [],
     checkedVirtueItemIds: [],
+    checkedDailyTaskIds: [],
+    completedDateKeys: [],
+    currentDateKey: '6-2',
     followerRanks: initialRanks,
     virtueLevels: {
       勇気: 1,
@@ -37,12 +41,24 @@ export function useProgress() {
       if (!saved) return createInitialState();
       const parsed = JSON.parse(saved) as Partial<UserProgressState>;
       const base = createInitialState();
+      const validDateKey =
+        typeof parsed.currentDateKey === 'string' && DAILY_SCHEDULE_MAP[parsed.currentDateKey]
+          ? parsed.currentDateKey
+          : base.currentDateKey;
+
       return {
         checkedStepIds: Array.isArray(parsed.checkedStepIds) ? parsed.checkedStepIds : base.checkedStepIds,
         checkedQuestIds: Array.isArray(parsed.checkedQuestIds) ? parsed.checkedQuestIds : base.checkedQuestIds,
         checkedVirtueItemIds: Array.isArray(parsed.checkedVirtueItemIds)
           ? parsed.checkedVirtueItemIds
           : base.checkedVirtueItemIds,
+        checkedDailyTaskIds: Array.isArray(parsed.checkedDailyTaskIds)
+          ? parsed.checkedDailyTaskIds
+          : base.checkedDailyTaskIds,
+        completedDateKeys: Array.isArray(parsed.completedDateKeys)
+          ? parsed.completedDateKeys
+          : base.completedDateKeys,
+        currentDateKey: validDateKey,
         followerRanks: { ...base.followerRanks, ...(parsed.followerRanks ?? {}) },
         virtueLevels: { ...base.virtueLevels, ...(parsed.virtueLevels ?? {}) },
         unlockedMonths: Array.isArray(parsed.unlockedMonths) && parsed.unlockedMonths.length > 0
@@ -97,6 +113,49 @@ export function useProgress() {
         checkedVirtueItemIds: exists
           ? prev.checkedVirtueItemIds.filter((id) => id !== itemId)
           : [...prev.checkedVirtueItemIds, itemId],
+      };
+    });
+  }, []);
+
+  // 日別ナビ：現在の日付（しおり）をセット
+  const setCurrentDateKey = useCallback((dateKey: string) => {
+    if (!DAILY_SCHEDULE_MAP[dateKey]) return;
+    setProgress((prev) => ({
+      ...prev,
+      currentDateKey: dateKey,
+    }));
+  }, []);
+
+  // 日別ナビ：個別タスクのチェック切り替え
+  const toggleDailyTask = useCallback((taskId: string) => {
+    setProgress((prev) => {
+      const exists = prev.checkedDailyTaskIds.includes(taskId);
+      return {
+        ...prev,
+        checkedDailyTaskIds: exists
+          ? prev.checkedDailyTaskIds.filter((id) => id !== taskId)
+          : [...prev.checkedDailyTaskIds, taskId],
+      };
+    });
+  }, []);
+
+  // 日別ナビ：指定した1日の全タスクを完了にして、任意で翌日へ進める
+  const completeDayAndAdvance = useCallback((dateKey: string, nextDateKey?: string | null) => {
+    const entry = DAILY_SCHEDULE_MAP[dateKey];
+    if (!entry) return;
+    const taskIds = entry.tasks.map((t) => t.id);
+
+    setProgress((prev) => {
+      const mergedTasks = Array.from(new Set([...prev.checkedDailyTaskIds, ...taskIds]));
+      const mergedDates = prev.completedDateKeys.includes(dateKey)
+        ? prev.completedDateKeys
+        : [...prev.completedDateKeys, dateKey];
+
+      return {
+        ...prev,
+        checkedDailyTaskIds: mergedTasks,
+        completedDateKeys: mergedDates,
+        currentDateKey: nextDateKey && DAILY_SCHEDULE_MAP[nextDateKey] ? nextDateKey : prev.currentDateKey,
       };
     });
   }, []);
@@ -156,12 +215,24 @@ export function useProgress() {
       const parsed = JSON.parse(raw) as Partial<UserProgressState>;
       if (!parsed || typeof parsed !== 'object') return false;
       const base = createInitialState();
+      const validDateKey =
+        typeof parsed.currentDateKey === 'string' && DAILY_SCHEDULE_MAP[parsed.currentDateKey]
+          ? parsed.currentDateKey
+          : base.currentDateKey;
+
       setProgress({
         checkedStepIds: Array.isArray(parsed.checkedStepIds) ? parsed.checkedStepIds : base.checkedStepIds,
         checkedQuestIds: Array.isArray(parsed.checkedQuestIds) ? parsed.checkedQuestIds : base.checkedQuestIds,
         checkedVirtueItemIds: Array.isArray(parsed.checkedVirtueItemIds)
           ? parsed.checkedVirtueItemIds
           : base.checkedVirtueItemIds,
+        checkedDailyTaskIds: Array.isArray(parsed.checkedDailyTaskIds)
+          ? parsed.checkedDailyTaskIds
+          : base.checkedDailyTaskIds,
+        completedDateKeys: Array.isArray(parsed.completedDateKeys)
+          ? parsed.completedDateKeys
+          : base.completedDateKeys,
+        currentDateKey: validDateKey,
         followerRanks: { ...base.followerRanks, ...(parsed.followerRanks ?? {}) },
         virtueLevels: { ...base.virtueLevels, ...(parsed.virtueLevels ?? {}) },
         unlockedMonths: Array.isArray(parsed.unlockedMonths) && parsed.unlockedMonths.length > 0
@@ -184,6 +255,9 @@ export function useProgress() {
     toggleStep,
     toggleQuest,
     toggleVirtueItem,
+    setCurrentDateKey,
+    toggleDailyTask,
+    completeDayAndAdvance,
     setFollowerRank,
     setVirtueLevel,
     unlockMonth,

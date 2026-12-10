@@ -231,7 +231,7 @@ export const MONTHS_DATA: MonthGuide[] = [
       },
       {
         id: 'p-07-2',
-        period: '7月17日 〜 7月31日',
+        period: '7月17日 〜 7月30日',
         phaseTitle: '第3拠点（港町）への旅路 ＆ 潜入作戦の前半準備',
         summary: '陸路の旅を経て港町へ到着します。時限納品クエスト2件の確保と、演説台での討論がポイントです。',
         steps: [
@@ -256,7 +256,7 @@ export const MONTHS_DATA: MonthGuide[] = [
           },
           {
             id: 's-07-07',
-            dateRange: '7/24 〜 7/31',
+            dateRange: '7/24 〜 7/30',
             timeSlot: '昼',
             category: 'virtue',
             title: '港町の「演説台」での討論 ＆「探求課題 第3章（商人R15）」達成',
@@ -325,7 +325,7 @@ export const MONTHS_DATA: MonthGuide[] = [
       },
       {
         id: 'p-08-2',
-        period: '8月14日 〜 8月31日',
+        period: '8月14日 〜 8月30日',
         phaseTitle: '海上航海イベント 〜 第4拠点（南の島）での神殿攻略',
         summary: '南の島に到着すると新たな仲間2名の支援者解禁チャンスが訪れます。9/5の期限を待たず8月中にメイン神殿と解禁依頼を突破しましょう。',
         steps: [
@@ -356,7 +356,7 @@ export const MONTHS_DATA: MonthGuide[] = [
           },
           {
             id: 's-08-07',
-            dateRange: '8/27 〜 8/31',
+            dateRange: '8/27 〜 8/30',
             timeSlot: '鎧戦車(昼)',
             category: 'expedition',
             title: '「試練」依頼で「第6の仲間（召喚系統）」解禁 ＆ 島周辺の塔・根城をまとめ遠征',
