@@ -354,7 +354,7 @@ export const DailyLookupView: React.FC<DailyLookupViewProps> = ({
             {currentEntry.isWaterDay && (
               <span className="inline-flex items-center gap-1 rounded-md border border-cyan-500/40 bg-cyan-950/80 px-2 py-0.5 text-xs font-bold text-cyan-200">
                 <Droplets className="h-3.5 w-3.5 shrink-0 text-cyan-400" />
-                水の日（お手洗いで運+1！）
+                休息日（鎧戦車のお手洗いで運+1！）
               </span>
             )}
             {currentEntry.isSaleDay && (

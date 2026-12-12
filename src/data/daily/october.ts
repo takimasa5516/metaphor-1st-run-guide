@@ -101,13 +101,13 @@ export const OCTOBER_DAILY_DATA: DailyScheduleEntry[] = [
     day: 5,
     dayType: 'ダンジョン攻略',
     isWaterDay: true,
-    summaryBadge: '【水の日】天上人の邸（賞金首）遠征攻略',
+    summaryBadge: '【休息日】天上人の邸（賞金首）遠征攻略',
     tasks: [
       {
         id: 'd-1005-1',
         slot: '昼',
-        text: '募兵舎で賞金首「天上に住まう幻の鳥」を受注（悪天候なら南の島で天候解除可）→「天上人の邸」へ出発 → お手洗いで運+1 → 攻略',
-        subNotes: ['天上人の邸2階・北西部の抜け道先で「黄金蟲」を回収してボスを撃破'],
+        text: '募兵舎で賞金首「天上に住まう幻の鳥」を受注（悪天候なら南の島で天候解除可）→「天上人の邸」へ出発 → お手洗いで運+1 ＆『魔法的未来』再読（見識+4）→ 攻略',
+        subNotes: ['※読了済みの本も再読で+4上昇します。また天上人の邸2階・北西部の抜け道先で「黄金蟲」を回収してボスを撃破'],
       },
       {
         id: 'd-1005-2',
@@ -126,7 +126,7 @@ export const OCTOBER_DAILY_DATA: DailyScheduleEntry[] = [
       {
         id: 'd-1006-1',
         slot: '昼',
-        text: '食糧庫＆白面チェック ＋ 賞金首報告（勇気+4）後、支援者「第6の仲間（召喚）」をRANK 7に上げる（要：見識Lv5）',
+        text: '食糧庫＆白面チェック ＋ 賞金首報告（勇気+4）後、支援者「第6の仲間（召喚）」をRANK 7に上げる（要：見識Lv5 ＆ 9/14の火山依頼報告済み）',
       },
       {
         id: 'd-1006-2',
@@ -205,7 +205,7 @@ export const OCTOBER_DAILY_DATA: DailyScheduleEntry[] = [
     day: 10,
     dayType: 'ダンジョン攻略',
     isWaterDay: true,
-    summaryBadge: '【水の日】三塔の試練②：「前世界の遺産（不遜の塔）」攻略',
+    summaryBadge: '【休息日】三塔の試練②：「前世界の遺産（不遜の塔）」攻略',
     tasks: [
       {
         id: 'd-1010-1',
@@ -327,7 +327,7 @@ export const OCTOBER_DAILY_DATA: DailyScheduleEntry[] = [
     day: 15,
     dayType: '自由行動',
     isWaterDay: true,
-    summaryBadge: '【水の日】お手洗い運+1 ＆ 闘技場連勝（銀2級・銀1級）',
+    summaryBadge: '【休息日】お手洗い運+1 ＆ 闘技場連勝（銀2級・銀1級）',
     tasks: [
       {
         id: 'd-1015-1',

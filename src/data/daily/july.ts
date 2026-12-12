@@ -87,12 +87,13 @@ export const JULY_DAILY_DATA: DailyScheduleEntry[] = [
     day: 5,
     dayType: '自由行動',
     isWaterDay: true,
-    summaryBadge: '【水の日】コメロ村遠征（専属技師解禁・時限卵依頼・読書・店主R4）',
+    summaryBadge: '【休息日】コメロ村遠征（専属技師解禁・時限卵依頼・読書・店主R4）',
     tasks: [
       {
         id: 'd-0705-1',
         slot: '日課・準備(消費なし)',
-        text: '食糧庫チェック ＋ 街道広場で時限依頼「伝書鳩の卵を届けろ（7/11期限）」を受注',
+        text: '食糧庫チェック ＋ 浴場でEXP+100獲得（7/5解禁・以降毎日時間消費なし！）＋ 調理台を調べて新レシピ習得 ＋ 街道広場で時限依頼「伝書鳩の卵を届けろ（7/11期限）」を受注',
+        subNotes: ['※事前に第2拠点で専属技師から依頼「遺物を知る人物を探せ」を受注済みか確認してから出発すること！'],
         isImportant: true,
       },
       {
@@ -164,7 +165,8 @@ export const JULY_DAILY_DATA: DailyScheduleEntry[] = [
       {
         id: 'd-0708-1',
         slot: '昼',
-        text: '食糧庫で食材入手後、支援者「宿屋の幼い少女（施療師）」をRANK 2に上げる',
+        text: '食糧庫チェック後、支援者「宿屋の幼い少女（施療師）」をRANK 2に上げる（要：包容力Lv2）',
+        subNotes: ['※まだ「予言樹の絵」を渡していない場合は、先に話しかけて土産話依頼を完了（時間消費なし）させてから続けて声をかける'],
       },
       {
         id: 'd-0708-2',
@@ -201,7 +203,7 @@ export const JULY_DAILY_DATA: DailyScheduleEntry[] = [
     day: 10,
     dayType: '自由行動',
     isWaterDay: true,
-    summaryBadge: '【水の日】お手洗い運+1・宿屋の少女R3・第4の仲間R2',
+    summaryBadge: '【休息日】お手洗い運+1・宿屋の少女R3・第4の仲間R2',
     tasks: [
       {
         id: 'd-0710-1',
@@ -232,6 +234,7 @@ export const JULY_DAILY_DATA: DailyScheduleEntry[] = [
         id: 'd-0711-1',
         slot: '昼',
         text: '食糧庫で食材入手後、支援者「青年剣士（戦士）」をRANK 5に上げる',
+        subNotes: ['※翌日以降、第2拠点・街道広場の青年剣士に話しかけて依頼「遺産探しを手伝え」を受注しておくこと（7/30のRANK 6昇格に必須）'],
       },
       {
         id: 'd-0711-2',
@@ -246,12 +249,14 @@ export const JULY_DAILY_DATA: DailyScheduleEntry[] = [
     month: '7月',
     day: 12,
     dayType: '自由行動',
-    summaryBadge: '宿屋の少女R4 ＆ 演説台で討論勝利②（戦車派候補）',
+    summaryBadge: '宿屋の少女R4（時短料理解禁！）＆ 演説台で討論勝利②',
     tasks: [
       {
         id: 'd-0712-1',
         slot: '昼',
-        text: '食糧庫で食材入手後、支援者「宿屋の幼い少女（施療師）」をRANK 4に上げる',
+        text: '食糧庫で食材入手後、支援者「宿屋の幼い少女（施療師）」をRANK 4に上げる（★「時短料理の極意」解禁！）',
+        subNotes: ['以降、鎧戦車での移動中（昼・夜各1回）に時間経過なしで料理を作成できるようになります！'],
+        isImportant: true,
       },
       {
         id: 'd-0712-2',
@@ -278,6 +283,7 @@ export const JULY_DAILY_DATA: DailyScheduleEntry[] = [
         id: 'd-0713-2',
         slot: '夜',
         text: '第2拠点・街道広場の「血気盛んな若者（バンジー度胸試し）」と過ごす（1回目 / 勇気+4）',
+        subNotes: ['※稀にビビって失敗（勇気+2止まり）になる場合があるため、実行前にセーブ推奨'],
       },
     ],
   },
@@ -307,7 +313,7 @@ export const JULY_DAILY_DATA: DailyScheduleEntry[] = [
     day: 15,
     dayType: 'ダンジョン攻略',
     isWaterDay: true,
-    summaryBadge: '【水の日】洞窟遠征（いやしパン作成・女騎士R5・遺物＆黄金蟲回収）',
+    summaryBadge: '【休息日】洞窟遠征（いやしパン作成・女騎士R5・遺物＆黄金蟲回収）',
     tasks: [
       {
         id: 'd-0715-1',
@@ -320,7 +326,7 @@ export const JULY_DAILY_DATA: DailyScheduleEntry[] = [
         slot: '昼',
         text: '鎧戦車で「人喰い洞窟」へ向かう → お手洗いで運+1 → 食糧庫 → 調理場で「いやしパン」作成 →「女騎士」をRANK 5へ',
         subNotes: [
-          '「いやしパン」は料理人依頼の納品に必要（第4の仲間アビリティで料理が時間消費なしになっていればそのまま作成可）',
+          '「いやしパン（香ばし挽き粉＋まろやか牛乳＋オルゴ糖）」は料理人依頼の納品用。宿屋の少女RANK 4の「時短料理の極意」により時間消費なしで作れます',
           '到着した洞窟内で「専属技師の遺物」と最下層端の「黄金蟲」を必ず回収してボス撃破！',
         ],
         isImportant: true,
@@ -423,7 +429,6 @@ export const JULY_DAILY_DATA: DailyScheduleEntry[] = [
     month: '7月',
     day: 20,
     dayType: 'ストーリー進行',
-    isWaterDay: true,
     summaryBadge: '第3拠点（港町）到着 〜 宿屋街の調査',
     tasks: [
       {
@@ -473,8 +478,8 @@ export const JULY_DAILY_DATA: DailyScheduleEntry[] = [
         slot: '日課・準備(消費なし)',
         text: '港町の重要時限要素・黄金蟲・探求課題報告をまとめてすべて回収する！',
         subNotes: [
-          '【時限本・最重要】漁師宿広場にいる青年活動家（ジュリアン）と話し、本『魔法的未来』を必ず貰う！（8/12で消滅）',
-          '【時限依頼】海風通りで「港町にはない花を届けろ（8/10期限）」を受注してクリア（包容力+4）',
+          '【時限本・最重要】漁師宿広場にいる青年活動家（晴または曇の昼に出現）と話し、本『魔法的未来』を必ず貰う！（8/12で消滅）',
+          '【時限依頼】海風通りの少年から「港町にはない花を届けろ（8/10期限）」を受注 ➔ 第1拠点・中央通りの教会で「虹色の花（500リーブ）」を買って渡せば時間消費なしで即クリア！（包容力+4）',
           '港町の黄金蟲5箇所回収（海風通り×2、交易市場×2、闘技場前波止場×1）＋ 第1拠点の大聖堂前屋台にも黄金蟲追加',
           '闘技場前波止場の老人と会話して黄金蟲交換を解禁 ＋ 波止場の苦しそうな男に薬草を渡す（「しっぽ餌」等入手）',
           '書斎施設で「探求課題（商人R15等）」を達成報告しておく',
@@ -500,7 +505,7 @@ export const JULY_DAILY_DATA: DailyScheduleEntry[] = [
     month: '7月',
     day: 24,
     dayType: '自由行動',
-    summaryBadge: '演説台で討論勝利⑤ ＆ 第4の仲間R4（料理時間ゼロ化！）',
+    summaryBadge: '演説台で討論勝利⑤ ＆ 第4の仲間R4',
     tasks: [
       {
         id: 'd-0724-1',
@@ -512,8 +517,7 @@ export const JULY_DAILY_DATA: DailyScheduleEntry[] = [
       {
         id: 'd-0724-2',
         slot: '夜',
-        text: '支援者「第4の仲間（盗賊）」をRANK 4に上げる（★鎧戦車での料理が時間経過なしになる神アビリティ解禁！）',
-        isImportant: true,
+        text: '支援者「第4の仲間（盗賊）」をRANK 4に上げる',
       },
     ],
   },
@@ -523,7 +527,7 @@ export const JULY_DAILY_DATA: DailyScheduleEntry[] = [
     day: 25,
     dayType: '自由行動',
     isWaterDay: true,
-    summaryBadge: '【水の日】お手洗い運+1・港町食材購入・警備隊長R3・店主R5',
+    summaryBadge: '【休息日】お手洗い運+1・港町食材購入・警備隊長R3・店主R5',
     tasks: [
       {
         id: 'd-0725-1',
@@ -560,7 +564,7 @@ export const JULY_DAILY_DATA: DailyScheduleEntry[] = [
       {
         id: 'd-0726-2',
         slot: '夜',
-        text: '港町・漁師宿広場の「物見台」で過ごす（1回目 / 見識+4）',
+        text: '港町・漁師宿広場の「物見台」で過ごす（1回目 / 見識+4 ※雷雨の夜は利用不可のため別夜と入替可）',
       },
     ],
   },
@@ -639,7 +643,7 @@ export const JULY_DAILY_DATA: DailyScheduleEntry[] = [
     day: 30,
     dayType: '自由行動',
     isWaterDay: true,
-    summaryBadge: '【水の日】お手洗い運+1・青年剣士R6・物見台2回目',
+    summaryBadge: '【休息日】お手洗い運+1・青年剣士R6・物見台2回目',
     tasks: [
       {
         id: 'd-0730-1',
@@ -651,7 +655,7 @@ export const JULY_DAILY_DATA: DailyScheduleEntry[] = [
         id: 'd-0730-2',
         slot: '昼',
         text: '第1拠点の大聖堂前で「魚屋 ➔ 商人」の順に情報を聞いて青年剣士へ報告し、「青年剣士」をRANK 6に上げる',
-        subNotes: ['要：想像力Lv3（遺産探しの依頼進行）'],
+        subNotes: ['※事前に第2拠点・街道広場の青年剣士から「遺産探し依頼」を受注済み ＆ 想像力Lv3（探求課題第1〜3章報告等）が必要'],
       },
       {
         id: 'd-0730-3',

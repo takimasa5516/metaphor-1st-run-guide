@@ -13,6 +13,7 @@ export const AUGUST_DAILY_DATA: DailyScheduleEntry[] = [
         id: 'd-0801-1',
         slot: '昼',
         text: '食糧庫チェック後、支援者「第2拠点の警備隊長（軍師）」をRANK 6に上げる',
+        subNotes: ['※2日後以降、第2拠点の城前にいる警備隊長から依頼「街に迫る脅威を倒せ」を受注可能になります（9/29のRANK 7昇格で使用）'],
       },
       {
         id: 'd-0801-2',
@@ -85,7 +86,7 @@ export const AUGUST_DAILY_DATA: DailyScheduleEntry[] = [
     day: 5,
     dayType: '自由行動',
     isWaterDay: true,
-    summaryBadge: '【水の日】港町周辺まとめ遠征出発（第4の仲間R5・歯刷子購入・女騎士R6）',
+    summaryBadge: '【休息日】港町周辺まとめ遠征出発（第4の仲間R5・歯刷子購入・女騎士R6）',
     tasks: [
       {
         id: 'd-0805-1',
@@ -222,7 +223,7 @@ export const AUGUST_DAILY_DATA: DailyScheduleEntry[] = [
     day: 10,
     dayType: '自由行動',
     isWaterDay: true,
-    summaryBadge: '【水の日】お手洗い運+1・闘技場解禁依頼・第4の仲間R6',
+    summaryBadge: '【休息日】お手洗い運+1・闘技場解禁依頼・第4の仲間R6',
     tasks: [
       {
         id: 'd-0810-1',
@@ -238,7 +239,7 @@ export const AUGUST_DAILY_DATA: DailyScheduleEntry[] = [
       {
         id: 'd-0810-3',
         slot: '夜',
-        text: '支援者「第4の仲間（盗賊）」をRANK 6に上げる（要：想像力Lv4）',
+        text: '支援者「第4の仲間（盗賊）」をRANK 6に上げる（鎧戦車内・夜）',
       },
     ],
   },
@@ -344,7 +345,7 @@ export const AUGUST_DAILY_DATA: DailyScheduleEntry[] = [
     day: 15,
     dayType: 'ストーリー進行',
     isWaterDay: true,
-    summaryBadge: '【水の日】お手洗い運+1・新本『詩集』1回目・海上大型ボス戦',
+    summaryBadge: '【休息日】お手洗い運+1・新本『詩集』1回目・海上大型ボス戦',
     tasks: [
       {
         id: 'd-0815-1',
@@ -431,7 +432,7 @@ export const AUGUST_DAILY_DATA: DailyScheduleEntry[] = [
       {
         id: 'd-0819-2',
         slot: '昼',
-        text: '鎧戦車で再び島の神殿へ向かい（道中は読書等で包容力+4）、長丁場のメインダンジョンを1日で最奥まで踏破する',
+        text: '鎧戦車で再び島の神殿へ向かい（道中は読了済みの『在りし日のこと』再読で包容力+4）、長丁場のメインダンジョンを1日で最奥まで踏破する',
         subNotes: [
           '神殿後半は下層の別エリアへ直結するため、MP回復料理や魔術師のフィールドMP回復を活用して温存する',
           '最深部のボス連戦：1戦目は風属性弱点。2戦目はオーラの色で弱点が変化（赤オーラ時は氷、緑オーラ時は雷が通る）',
@@ -446,7 +447,7 @@ export const AUGUST_DAILY_DATA: DailyScheduleEntry[] = [
     day: 20,
     dayType: '自由行動',
     isWaterDay: true,
-    summaryBadge: '【水の日】島の黄金蟲6箇所＆依頼回収・天候解除して試練の地へ出発',
+    summaryBadge: '【休息日】島の黄金蟲6箇所＆依頼回収・天候解除して試練の地へ出発',
     tasks: [
       {
         id: 'd-0820-1',
@@ -561,7 +562,7 @@ export const AUGUST_DAILY_DATA: DailyScheduleEntry[] = [
     day: 25,
     dayType: '自由行動',
     isWaterDay: true,
-    summaryBadge: '【水の日】お手洗い運+1・情報通の青年R6・第5の仲間R2',
+    summaryBadge: '【休息日】お手洗い運+1・情報通の青年R6・第5の仲間R2',
     tasks: [
       {
         id: 'd-0825-1',
@@ -671,7 +672,7 @@ export const AUGUST_DAILY_DATA: DailyScheduleEntry[] = [
     day: 30,
     dayType: '自由行動',
     isWaterDay: true,
-    summaryBadge: '【水の日】お手洗い運+1・宿屋の少女R7・第4の仲間R7',
+    summaryBadge: '【休息日】お手洗い運+1・宿屋の少女R7・第4の仲間R7',
     tasks: [
       {
         id: 'd-0830-1',
@@ -682,12 +683,12 @@ export const AUGUST_DAILY_DATA: DailyScheduleEntry[] = [
       {
         id: 'd-0830-2',
         slot: '昼',
-        text: '支援者「宿屋の幼い少女（施療師）」をRANK 7に上げる（要：包容力Lv4）',
+        text: '支援者「宿屋の幼い少女（施療師）」をRANK 7に上げる（要：包容力Lv4 ／ ★料理の完成数が+1個増えるアビリティ解禁！）',
       },
       {
         id: 'd-0830-3',
         slot: '夜',
-        text: '支援者「第4の仲間（盗賊）」をRANK 7に上げる（翌日は9月1日へ！）',
+        text: '支援者「第4の仲間（盗賊）」をRANK 7に上げる（要：想像力Lv4 ➔ 翌日は9月1日へ！）',
       },
     ],
   },
