@@ -17,6 +17,7 @@ function createInitialState(): UserProgressState {
     checkedQuestIds: [],
     checkedVirtueItemIds: [],
     checkedDailyTaskIds: [],
+    checkedGrowthPrereqIds: [],
     completedDateKeys: [],
     currentDateKey: '6-2',
     followerRanks: initialRanks,
@@ -55,6 +56,9 @@ export function useProgress() {
         checkedDailyTaskIds: Array.isArray(parsed.checkedDailyTaskIds)
           ? parsed.checkedDailyTaskIds
           : base.checkedDailyTaskIds,
+        checkedGrowthPrereqIds: Array.isArray(parsed.checkedGrowthPrereqIds)
+          ? parsed.checkedGrowthPrereqIds
+          : base.checkedGrowthPrereqIds,
         completedDateKeys: Array.isArray(parsed.completedDateKeys)
           ? parsed.completedDateKeys
           : base.completedDateKeys,
@@ -135,6 +139,19 @@ export function useProgress() {
         checkedDailyTaskIds: exists
           ? prev.checkedDailyTaskIds.filter((id) => id !== taskId)
           : [...prev.checkedDailyTaskIds, taskId],
+      };
+    });
+  }, []);
+
+  // キャラ別育成：前提アーキタイプ条件のチェック切り替え
+  const toggleGrowthPrereq = useCallback((prereqId: string) => {
+    setProgress((prev) => {
+      const exists = prev.checkedGrowthPrereqIds.includes(prereqId);
+      return {
+        ...prev,
+        checkedGrowthPrereqIds: exists
+          ? prev.checkedGrowthPrereqIds.filter((id) => id !== prereqId)
+          : [...prev.checkedGrowthPrereqIds, prereqId],
       };
     });
   }, []);
@@ -229,6 +246,9 @@ export function useProgress() {
         checkedDailyTaskIds: Array.isArray(parsed.checkedDailyTaskIds)
           ? parsed.checkedDailyTaskIds
           : base.checkedDailyTaskIds,
+        checkedGrowthPrereqIds: Array.isArray(parsed.checkedGrowthPrereqIds)
+          ? parsed.checkedGrowthPrereqIds
+          : base.checkedGrowthPrereqIds,
         completedDateKeys: Array.isArray(parsed.completedDateKeys)
           ? parsed.completedDateKeys
           : base.completedDateKeys,
@@ -257,6 +277,7 @@ export function useProgress() {
     toggleVirtueItem,
     setCurrentDateKey,
     toggleDailyTask,
+    toggleGrowthPrereq,
     completeDayAndAdvance,
     setFollowerRank,
     setVirtueLevel,

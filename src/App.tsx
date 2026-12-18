@@ -5,6 +5,7 @@ import {
   CalendarDays,
   ClipboardList,
   Crown,
+  Sparkles,
   Swords,
   Users,
 } from 'lucide-react';
@@ -12,6 +13,7 @@ import { useProgress } from './hooks/useProgress';
 import { HeaderProgress } from './components/HeaderProgress';
 import { DailyLookupView } from './components/DailyLookupView';
 import { DungeonBuildsView } from './components/DungeonBuildsView';
+import { CharacterGrowthView } from './components/CharacterGrowthView';
 import { MonthlyFlowView } from './components/MonthlyFlowView';
 import { VirtueFlowView } from './components/VirtueFlowView';
 import { FollowersView } from './components/FollowersView';
@@ -19,13 +21,16 @@ import { QuestsView } from './components/QuestsView';
 import { PrinciplesView } from './components/PrinciplesView';
 
 type ActiveTab = 'daily' | 'dungeons' | 'virtue' | 'followers' | 'flow' | 'extras';
+type BuildsSubTab = 'dungeonBuilds' | 'charGrowth';
 type ExtrasSubTab = 'quests' | 'principles';
 
 export const App: React.FC = () => {
   // デフォルト初期表示をネタバレ防止の「日別ナビ（1日単独表示）」に設定
   const [activeTab, setActiveTab] = useState<ActiveTab>('daily');
+  const [buildsSubTab, setBuildsSubTab] = useState<BuildsSubTab>('dungeonBuilds');
   const [extrasSubTab, setExtrasSubTab] = useState<ExtrasSubTab>('quests');
   const [focusedDungeonId, setFocusedDungeonId] = useState<string | null>(null);
+  const [focusedCharId, setFocusedCharId] = useState<string | null>(null);
 
   const {
     progress,
@@ -34,6 +39,7 @@ export const App: React.FC = () => {
     toggleVirtueItem,
     setCurrentDateKey,
     toggleDailyTask,
+    toggleGrowthPrereq,
     completeDayAndAdvance,
     setFollowerRank,
     setVirtueLevel,
@@ -53,8 +59,8 @@ export const App: React.FC = () => {
     },
     {
       id: 'dungeons',
-      label: 'ダンジョン編成',
-      shortLabel: '編成・弱点',
+      label: '編成・キャラ育成',
+      shortLabel: '編成・育成',
       icon: <Swords className="h-5 w-5" />,
     },
     {
@@ -91,6 +97,15 @@ export const App: React.FC = () => {
   // 日別ナビから特定のダンジョン編成詳細ページへ遷移
   const handleOpenDungeonFromDaily = (dungeonId: string) => {
     setFocusedDungeonId(dungeonId);
+    setBuildsSubTab('dungeonBuilds');
+    setActiveTab('dungeons');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // 支援者画面などから特定パーティキャラの最適育成フローへ遷移
+  const handleOpenCharGrowth = (characterId: string) => {
+    setFocusedCharId(characterId);
+    setBuildsSubTab('charGrowth');
     setActiveTab('dungeons');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -147,13 +162,52 @@ export const App: React.FC = () => {
         )}
 
         {activeTab === 'dungeons' && (
-          <DungeonBuildsView
-            progress={progress}
-            initialDungeonId={focusedDungeonId}
-            onUnlockMonth={unlockMonth}
-            onLockMonth={lockMonth}
-            onJumpToDailyDate={handleJumpToDailyDate}
-          />
+          <div className="space-y-4">
+            {/* ダンジョン別推奨編成 / キャラ別最適育成フロー サブ切り替えバー */}
+            <div className="grid grid-cols-2 gap-2 rounded-2xl border border-metaphor-border bg-metaphor-panel p-1.5">
+              <button
+                type="button"
+                onClick={() => setBuildsSubTab('dungeonBuilds')}
+                className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 px-2.5 text-xs font-bold transition sm:text-sm ${
+                  buildsSubTab === 'dungeonBuilds'
+                    ? 'bg-amber-500 text-slate-950 shadow'
+                    : 'text-slate-300 hover:bg-slate-800'
+                }`}
+              >
+                <Swords className="h-4 w-4 shrink-0" />
+                <span className="truncate">ダンジョン推奨編成</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setBuildsSubTab('charGrowth')}
+                className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 px-2.5 text-xs font-bold transition sm:text-sm ${
+                  buildsSubTab === 'charGrowth'
+                    ? 'bg-amber-500 text-slate-950 shadow'
+                    : 'text-slate-300 hover:bg-slate-800'
+                }`}
+              >
+                <Sparkles className="h-4 w-4 shrink-0" />
+                <span className="truncate">キャラ別 最適育成フロー</span>
+              </button>
+            </div>
+
+            {buildsSubTab === 'dungeonBuilds' ? (
+              <DungeonBuildsView
+                progress={progress}
+                initialDungeonId={focusedDungeonId}
+                onUnlockMonth={unlockMonth}
+                onLockMonth={lockMonth}
+                onJumpToDailyDate={handleJumpToDailyDate}
+              />
+            ) : (
+              <CharacterGrowthView
+                progress={progress}
+                initialCharacterId={focusedCharId}
+                onTogglePrereq={toggleGrowthPrereq}
+                onUnlockMonth={unlockMonth}
+              />
+            )}
+          </div>
         )}
 
         {activeTab === 'flow' && (
@@ -174,7 +228,11 @@ export const App: React.FC = () => {
         )}
 
         {activeTab === 'followers' && (
-          <FollowersView progress={progress} onSetRank={setFollowerRank} />
+          <FollowersView
+            progress={progress}
+            onSetRank={setFollowerRank}
+            onOpenCharGrowth={handleOpenCharGrowth}
+          />
         )}
 
         {activeTab === 'extras' && (

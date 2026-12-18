@@ -183,12 +183,60 @@ export interface DungeonBuildGuide {
   keySynergiesAndTips: string[]; // 有効なジンテーゼ・事前準備・立ち回り鉄則
 }
 
+// パーティキャラ別育成：専用最上位（ロイヤル枠）前提チェック項目
+export interface CharacterPrereqNode {
+  id: string;
+  tierLabel: '基礎' | '上位' | '最上位' | '支援者';
+  requirement: string;       // 例: "サムライ RANK 20"
+  subCondition: string;      // 例: "前提: ソードマスターR20 ＋ ジェネラルR10（青年剣士R7解禁）"
+  isTrap?: boolean;          // 見落としやすい他系統前提フラグ
+}
+
+// パーティキャラ別育成：時期別ステップ（加入〜終盤）
+export interface CharacterGrowthStage {
+  period: string;            // 例: "6月（序盤）" / "7月〜8月中旬（中盤）"
+  goalArchetypes: string;    // 例: "ファイター R20 ➔ ソードマスター ／ コマンダー R10〜"
+  keySkillsToGrab: string[]; // この時期に回収して継承したい重要スキル
+  guidance: string;          // 無駄のない育成手順とMAG/光葉節約のコツ
+}
+
+// パーティキャラ（全7名）のネタバレ秘匿・最適育成フローデータ
+export interface CharacterGrowthGuide {
+  id: string;
+  joinMonth: MonthKey;       // 未到達月の先読み防止ロック判定に使用
+  joinTimingLabel: string;   // 例: "初期加入（6/6覚醒）" / "7/4加入"
+  codeName: string;          // ネタバレ秘匿呼称（例: "第4の仲間（小柄な武人）"）
+  followerId?: string;       // 連動する支援者ID（主人公は undefined）
+  combatRole: string;        // パーティ内の最適ロール
+  statTendency: string;      // ステータス傾向 / 主人公はステ振り指針
+  nativeLineage: string;     // 初期習得系統
+  royalGoalTitle: string;    // 最終目標クラス（ネタバレ配慮表記）
+  royalUnlockSummary: string;// 9/24以降の最終クラス覚醒条件まとめ
+  investmentPriority: '最優先（前提多・光葉集中推奨）' | '高（2〜3系統並行）' | '標準（2系統直進・自由枠）';
+  trapWarning?: string;      // 1周目で陥りやすい育成ミス警告
+  royalPrerequisites: CharacterPrereqNode[]; // 逆算チェックリスト
+  growthStages: CharacterGrowthStage[];      // 時系列育成フロー
+  finalInheritedSkills: string[];            // 最終盤おすすめ継承スキル4枠例
+  recommendedGearNote: string;               // 相性の良い装備・アクセサリ指針
+}
+
+// 探求課題（全7章）や共通必須枠の「誰に担当させるのが一番無駄がないか」分担データ
+export interface SharedTaskAssignment {
+  id: string;
+  chapterLabel: string;
+  taskRequirement: string;
+  bestAssignee: string;
+  timingTarget: string;
+  reason: string;
+}
+
 // ローカルストレージ保存用のユーザー進行状態
 export interface UserProgressState {
   checkedStepIds: string[];
   checkedQuestIds: string[];
   checkedVirtueItemIds: string[]; // 読書・討論・資質マイルストーン完了チェック用
   checkedDailyTaskIds: string[];  // 日別ナビの各タスク完了チェック用
+  checkedGrowthPrereqIds: string[]; // キャラ別育成・専用最上位の前提アーキタイプ達成チェック用
   completedDateKeys: string[];    // 日別ナビで「その日完了」にした日付キー
   currentDateKey: string;         // 日別ナビで現在セット中の日付（例: "6-2"）
   followerRanks: Record<string, number>; // 0〜8

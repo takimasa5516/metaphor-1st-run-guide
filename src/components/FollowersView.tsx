@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { Award, Minus, Plus, Star, Truck, Users } from 'lucide-react';
+import { Award, Minus, Plus, Sparkles, Star, Truck, Users } from 'lucide-react';
 import { FOLLOWERS_DATA } from '../data/followersData';
+import { CHARACTER_GROWTH_DATA } from '../data/characterGrowthData';
 import { UserProgressState } from '../types';
 
 interface FollowersViewProps {
   progress: UserProgressState;
   onSetRank: (followerId: string, rank: number) => void;
+  onOpenCharGrowth?: (characterId: string) => void;
 }
 
 type FilterMode = 'all' | 'incomplete' | 'runnerOnly' | 'topPriority';
@@ -13,7 +15,11 @@ type FilterMode = 'all' | 'incomplete' | 'runnerOnly' | 'topPriority';
 /**
  * 全14名の支援者（フォロワー）秘匿トラッカー画面
  */
-export const FollowersView: React.FC<FollowersViewProps> = ({ progress, onSetRank }) => {
+export const FollowersView: React.FC<FollowersViewProps> = ({
+  progress,
+  onSetRank,
+  onOpenCharGrowth,
+}) => {
   const [filter, setFilter] = useState<FilterMode>('all');
 
   const filteredList = FOLLOWERS_DATA.filter((f) => {
@@ -69,6 +75,7 @@ export const FollowersView: React.FC<FollowersViewProps> = ({ progress, onSetRan
           const currentRank = progress.followerRanks[f.id] ?? 0;
           const isMax = currentRank === 8;
           const hasRunnerRestriction = !f.runnerOnlyRanks.startsWith('なし');
+          const linkedPartyChar = CHARACTER_GROWTH_DATA.find((c) => c.followerId === f.id);
 
           return (
             <div
@@ -129,6 +136,18 @@ export const FollowersView: React.FC<FollowersViewProps> = ({ progress, onSetRan
                 <p className="mt-2.5 rounded-lg bg-slate-900/80 p-2.5 text-xs leading-relaxed text-slate-300">
                   {f.keyBenefit}
                 </p>
+
+                {/* パーティメンバーの場合はキャラ別最適育成フローへの直通リンクを表示 */}
+                {linkedPartyChar && onOpenCharGrowth && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenCharGrowth(linkedPartyChar.id)}
+                    className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-xs font-bold text-amber-300 transition hover:bg-amber-500/20"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                    <span>この仲間の最適育成フロー・最上位前提を見る</span>
+                  </button>
+                )}
               </div>
 
               {/* 下段：RANK 0〜8 カウンター */}
