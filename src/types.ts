@@ -158,6 +158,31 @@ export interface DailyScheduleEntry {
   tasks: DailyTaskItem[];
 }
 
+// ダンジョン別の推奨アーキタイプ枠（1枠分）
+export interface RecommendedArchetypeSlot {
+  role: string;           // 例: "主人公（MP供給＆氷魔法）" / "物理アタッカー枠"
+  archetype: string;      // その日時点で解禁済みのアーキタイプ名
+  recommendedSkills: string[]; // おすすめ習得・継承スキルやジンテーゼ
+  reason: string;         // 採用理由・立ち回り
+}
+
+// ダンジョン攻略・おすすめ編成データ（ネタバレ配慮表記）
+export interface DungeonBuildGuide {
+  id: string;
+  month: MonthKey;
+  relatedDateKeys: string[]; // 日別ナビの対応日付キー（例: ["6-15"]）
+  dateLabel: string;         // 例: "6/15（依頼遠征）"
+  category: 'メインダンジョン' | '賞金首' | '依頼ダンジョン' | '重要ボス・試練';
+  name: string;              // ネタバレ配慮したダンジョン呼称
+  questOrContext: string;    // 関連する依頼や作戦概要
+  recommendedLevel: string;  // 推奨Lv目安
+  mobWeaknesses: string[];   // 道中雑魚の主な弱点
+  bossWeaknesses: string[];  // ボスの弱点
+  resistancesOrTaboos: string; // 耐性・反射・禁忌行動（杖職NGなど）
+  recommendedParty: RecommendedArchetypeSlot[];
+  keySynergiesAndTips: string[]; // 有効なジンテーゼ・事前準備・立ち回り鉄則
+}
+
 // ローカルストレージ保存用のユーザー進行状態
 export interface UserProgressState {
   checkedStepIds: string[];

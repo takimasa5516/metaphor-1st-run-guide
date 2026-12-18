@@ -5,24 +5,27 @@ import {
   CalendarDays,
   ClipboardList,
   Crown,
+  Swords,
   Users,
 } from 'lucide-react';
 import { useProgress } from './hooks/useProgress';
 import { HeaderProgress } from './components/HeaderProgress';
 import { DailyLookupView } from './components/DailyLookupView';
+import { DungeonBuildsView } from './components/DungeonBuildsView';
 import { MonthlyFlowView } from './components/MonthlyFlowView';
 import { VirtueFlowView } from './components/VirtueFlowView';
 import { FollowersView } from './components/FollowersView';
 import { QuestsView } from './components/QuestsView';
 import { PrinciplesView } from './components/PrinciplesView';
 
-type ActiveTab = 'daily' | 'flow' | 'virtue' | 'followers' | 'extras';
+type ActiveTab = 'daily' | 'dungeons' | 'virtue' | 'followers' | 'flow' | 'extras';
 type ExtrasSubTab = 'quests' | 'principles';
 
 export const App: React.FC = () => {
   // デフォルト初期表示をネタバレ防止の「日別ナビ（1日単独表示）」に設定
   const [activeTab, setActiveTab] = useState<ActiveTab>('daily');
   const [extrasSubTab, setExtrasSubTab] = useState<ExtrasSubTab>('quests');
+  const [focusedDungeonId, setFocusedDungeonId] = useState<string | null>(null);
 
   const {
     progress,
@@ -49,10 +52,10 @@ export const App: React.FC = () => {
       icon: <CalendarClock className="h-5 w-5" />,
     },
     {
-      id: 'flow',
-      label: '月別全体フロー',
-      shortLabel: '月別全体',
-      icon: <CalendarDays className="h-5 w-5" />,
+      id: 'dungeons',
+      label: 'ダンジョン編成',
+      shortLabel: '編成・弱点',
+      icon: <Swords className="h-5 w-5" />,
     },
     {
       id: 'virtue',
@@ -63,8 +66,14 @@ export const App: React.FC = () => {
     {
       id: 'followers',
       label: '支援者 (全14名)',
-      shortLabel: '支援者(14)',
+      shortLabel: '支援者',
       icon: <Users className="h-5 w-5" />,
+    },
+    {
+      id: 'flow',
+      label: '月別全体フロー',
+      shortLabel: '月別全体',
+      icon: <CalendarDays className="h-5 w-5" />,
     },
     {
       id: 'extras',
@@ -79,17 +88,31 @@ export const App: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  // 日別ナビから特定のダンジョン編成詳細ページへ遷移
+  const handleOpenDungeonFromDaily = (dungeonId: string) => {
+    setFocusedDungeonId(dungeonId);
+    setActiveTab('dungeons');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // ダンジョン編成ページから該当する日別ナビの日付へ遷移
+  const handleJumpToDailyDate = (dateKey: string) => {
+    setCurrentDateKey(dateKey);
+    setActiveTab('daily');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
     <div className="min-h-screen bg-metaphor-bg pb-24 sm:pb-12">
       {/* ヘッダー＆総合プログレス */}
       <HeaderProgress progress={progress} />
 
-      {/* PC・タブレット向け上部ナビゲーション */}
+      {/* PC・タブレット向け上部ナビゲーション（6分割） */}
       <nav
         aria-label="メインメニュー"
         className="mx-auto hidden max-w-4xl px-4 pt-4 sm:block sm:px-6"
       >
-        <div className="grid grid-cols-5 gap-1.5 rounded-2xl border border-metaphor-border bg-metaphor-panel p-1.5">
+        <div className="grid grid-cols-6 gap-1.5 rounded-2xl border border-metaphor-border bg-metaphor-panel p-1.5">
           {navItems.map((item) => {
             const active = activeTab === item.id;
             return (
@@ -97,7 +120,7 @@ export const App: React.FC = () => {
                 key={item.id}
                 type="button"
                 onClick={() => handleSwitchTab(item.id)}
-                className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 px-2 text-xs lg:text-sm font-bold transition ${
+                className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 px-1.5 text-xs font-bold transition ${
                   active
                     ? 'bg-amber-500 text-slate-950 shadow'
                     : 'text-slate-300 hover:bg-slate-800 hover:text-white'
@@ -119,6 +142,17 @@ export const App: React.FC = () => {
             onSelectDate={setCurrentDateKey}
             onToggleTask={toggleDailyTask}
             onCompleteDayAndAdvance={completeDayAndAdvance}
+            onOpenDungeonPage={handleOpenDungeonFromDaily}
+          />
+        )}
+
+        {activeTab === 'dungeons' && (
+          <DungeonBuildsView
+            progress={progress}
+            initialDungeonId={focusedDungeonId}
+            onUnlockMonth={unlockMonth}
+            onLockMonth={lockMonth}
+            onJumpToDailyDate={handleJumpToDailyDate}
           />
         )}
 
@@ -192,12 +226,12 @@ export const App: React.FC = () => {
         )}
       </main>
 
-      {/* スマートフォン向け下部固定ボトムナビゲーション（5分割） */}
+      {/* スマートフォン向け下部固定ボトムナビゲーション（6分割コンパクト） */}
       <nav
         aria-label="モバイルメニュー"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-metaphor-border bg-slate-950/95 px-1.5 py-1.5 backdrop-blur sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-metaphor-border bg-slate-950/95 px-1 py-1.5 backdrop-blur sm:hidden"
       >
-        <div className="grid grid-cols-5 gap-0.5">
+        <div className="grid grid-cols-6 gap-0.5">
           {navItems.map((item) => {
             const active = activeTab === item.id;
             return (

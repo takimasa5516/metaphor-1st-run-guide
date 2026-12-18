@@ -15,6 +15,7 @@ import {
   ShoppingBag,
   Sparkles,
   Sun,
+  Swords,
 } from 'lucide-react';
 import {
   ALL_DAILY_SCHEDULES,
@@ -22,13 +23,16 @@ import {
   getAdjacentDates,
   getDaysForMonth,
 } from '../data/daily';
+import { getDungeonsForDateKey } from '../data/dungeonsData';
 import { DailyTaskItem, MonthKey, UserProgressState } from '../types';
+import { DungeonCard } from './DungeonCard';
 
 interface DailyLookupViewProps {
   progress: UserProgressState;
   onSelectDate: (dateKey: string) => void;
   onToggleTask: (taskId: string) => void;
   onCompleteDayAndAdvance: (dateKey: string, nextDateKey?: string | null) => void;
+  onOpenDungeonPage?: (dungeonId: string) => void;
 }
 
 const MONTHS: MonthKey[] = ['6月', '7月', '8月', '9月', '10月'];
@@ -72,13 +76,16 @@ export const DailyLookupView: React.FC<DailyLookupViewProps> = ({
   onSelectDate,
   onToggleTask,
   onCompleteDayAndAdvance,
+  onOpenDungeonPage,
 }) => {
   const currentEntry =
     DAILY_SCHEDULE_MAP[progress.currentDateKey] ?? ALL_DAILY_SCHEDULES[0];
   const { prev, next, index: currentIndex } = getAdjacentDates(currentEntry.dateKey);
+  const todaysDungeons = getDungeonsForDateKey(currentEntry.dateKey);
 
   // カレンダーグリッド開閉と誤タップ先読み防止ガード状態
   const [showCalendarGrid, setShowCalendarGrid] = useState<boolean>(false);
+  const [showInlineDungeon, setShowInlineDungeon] = useState<boolean>(false);
   const [pickerMonth, setPickerMonth] = useState<MonthKey>(currentEntry.month);
   const [spoilerGuardEnabled, setSpoilerGuardEnabled] = useState<boolean>(true);
   const [pendingJumpKey, setPendingJumpKey] = useState<string | null>(null);
@@ -94,6 +101,7 @@ export const DailyLookupView: React.FC<DailyLookupViewProps> = ({
     }
 
     setPendingJumpKey(null);
+    setShowInlineDungeon(false);
     onSelectDate(targetKey);
     const targetEntry = DAILY_SCHEDULE_MAP[targetKey];
     if (targetEntry) {
@@ -107,6 +115,7 @@ export const DailyLookupView: React.FC<DailyLookupViewProps> = ({
     if (!pendingJumpKey) return;
     const targetEntry = DAILY_SCHEDULE_MAP[pendingJumpKey];
     onSelectDate(pendingJumpKey);
+    setShowInlineDungeon(false);
     if (targetEntry) {
       setPickerMonth(targetEntry.month);
     }
@@ -459,6 +468,48 @@ export const DailyLookupView: React.FC<DailyLookupViewProps> = ({
           })}
         </div>
 
+        {/* 本日に該当ダンジョンがある場合の推奨スキル・アーキタイプ編成ワンタップ展開枠 */}
+        {todaysDungeons.length > 0 && (
+          <div className="mt-4 rounded-xl border border-amber-500/35 bg-amber-950/20 p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Swords className="h-4 w-4 shrink-0 text-amber-400" />
+                <span className="text-xs font-bold text-amber-200 sm:text-sm">
+                  本日の攻略対象：{todaysDungeons.map((d) => d.name).join(' ／ ')}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowInlineDungeon((v) => !v)}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-bold text-slate-950 shadow transition hover:bg-amber-400"
+                >
+                  <Swords className="h-3.5 w-3.5" />
+                  {showInlineDungeon ? '推奨編成を閉じる' : '推奨スキル・編成を見る'}
+                </button>
+                {onOpenDungeonPage && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenDungeonPage(todaysDungeons[0].id)}
+                    className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
+                  >
+                    編成一覧ページへ
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {showInlineDungeon && (
+              <div className="mt-3 space-y-3">
+                {todaysDungeons.map((dng) => (
+                  <DungeonCard key={dng.id} dungeon={dng} isExpanded={true} />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* 下部アクション：この日を完了して翌日へ進むワンタップボタン */}
         <div className="mt-5 border-t border-slate-800 pt-4">
           {next ? (
@@ -466,6 +517,7 @@ export const DailyLookupView: React.FC<DailyLookupViewProps> = ({
               type="button"
               onClick={() => {
                 setPendingJumpKey(null);
+                setShowInlineDungeon(false);
                 onCompleteDayAndAdvance(currentEntry.dateKey, next.dateKey);
                 setPickerMonth(next.month);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
